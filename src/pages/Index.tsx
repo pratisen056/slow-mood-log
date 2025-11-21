@@ -1,11 +1,15 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import Header from "@/components/Header";
 import MoodSelector from "@/components/MoodSelector";
 import EnergySelector from "@/components/EnergySelector";
 import ReasonsInput from "@/components/ReasonsInput";
 import JournalInput from "@/components/JournalInput";
 import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
+import { format } from "date-fns";
 
 type MoodType = 'great' | 'good' | 'ok' | 'bad' | 'awful';
 type EnergyType = 'high' | 'med-high' | 'medium' | 'med-low' | 'low';
@@ -15,6 +19,15 @@ const Index = () => {
   const [energy, setEnergy] = useState<EnergyType | undefined>();
   const [reasons, setReasons] = useState<string[]>([]);
   const [journal, setJournal] = useState("");
+  const [loading, setLoading] = useState(false);
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!user) {
+      navigate("/auth");
+    }
+  }, [user, navigate]);
 
   const getCurrentDate = () => {
     const now = new Date();
@@ -26,22 +39,43 @@ const Index = () => {
     return now.toLocaleDateString('en-US', options);
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!mood || !energy) {
       toast.error("Please select both mood and energy level");
       return;
     }
 
-    // TODO: Save to database
-    console.log({ mood, energy, reasons, journal });
-    toast.success("Entry saved successfully!");
-    
-    // Reset form
-    setMood(undefined);
-    setEnergy(undefined);
-    setReasons([]);
-    setJournal("");
+    setLoading(true);
+    try {
+      const { error } = await supabase.from("entries").upsert({
+        user_id: user?.id,
+        entry_date: format(new Date(), "yyyy-MM-dd"),
+        mood,
+        energy,
+        reasons,
+        journal_text: journal || null,
+      });
+
+      if (error) throw error;
+
+      toast.success("Entry saved successfully!");
+      
+      // Reset form
+      setMood(undefined);
+      setEnergy(undefined);
+      setReasons([]);
+      setJournal("");
+    } catch (error) {
+      console.error("Error saving entry:", error);
+      toast.error("Failed to save entry. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
+
+  if (!user) {
+    return null;
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -70,10 +104,10 @@ const Index = () => {
 
           <Button
             onClick={handleSave}
-            disabled={!mood || !energy}
+            disabled={!mood || !energy || loading}
             className="w-full h-14 text-lg font-semibold rounded-2xl bg-brand hover:bg-brand/90 text-brand-foreground shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Save Entry
+            {loading ? "Saving..." : "Save Entry"}
           </Button>
         </div>
       </main>
