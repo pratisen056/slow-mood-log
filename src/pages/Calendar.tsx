@@ -1,9 +1,13 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import Header from "@/components/Header";
 import { Calendar as CalendarUI } from "@/components/ui/calendar";
 import EntryModal from "@/components/EntryModal";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { format } from "date-fns";
 
 type MoodType = 'great' | 'good' | 'ok' | 'bad' | 'awful';
 type EnergyType = 'high' | 'med-high' | 'medium' | 'med-low' | 'low';
@@ -15,31 +19,6 @@ interface EntryData {
   reasons: string[];
   journal: string;
 }
-
-// Mock data for demonstration
-const mockEntries: EntryData[] = [
-  {
-    date: new Date(2025, 10, 20),
-    mood: 'great',
-    energy: 'high',
-    reasons: ['Good sleep', 'Productive day'],
-    journal: 'Had an amazing day! Completed all my tasks and felt energized throughout.'
-  },
-  {
-    date: new Date(2025, 10, 18),
-    mood: 'good',
-    energy: 'med-high',
-    reasons: ['Exercise', 'Social time'],
-    journal: 'Went for a run in the morning and caught up with friends in the evening.'
-  },
-  {
-    date: new Date(2025, 10, 15),
-    mood: 'ok',
-    energy: 'medium',
-    reasons: ['Work stress'],
-    journal: 'Regular day, nothing special. Work was a bit stressful but manageable.'
-  }
-];
 
 const moodEmojis = {
   great: '😊',
@@ -62,9 +41,46 @@ const Calendar = () => {
   const [selectedEntry, setSelectedEntry] = useState<EntryData | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentMonth, setCurrentMonth] = useState(new Date());
+  const [entries, setEntries] = useState<EntryData[]>([]);
+  const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!user) {
+      navigate("/auth");
+    } else {
+      fetchEntries();
+    }
+  }, [user, navigate]);
+
+  const fetchEntries = async () => {
+    try {
+      const { data, error } = await supabase
+        .from("entries")
+        .select("*")
+        .order("entry_date", { ascending: false });
+
+      if (error) throw error;
+
+      const formattedEntries: EntryData[] = (data || []).map((entry) => ({
+        date: new Date(entry.entry_date),
+        mood: entry.mood as MoodType,
+        energy: entry.energy as EnergyType,
+        reasons: entry.reasons,
+        journal: entry.journal_text || "",
+      }));
+
+      setEntries(formattedEntries);
+    } catch (error) {
+      console.error("Error fetching entries:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const getEntryForDate = (date: Date) => {
-    return mockEntries.find(
+    return entries.find(
       entry => 
         entry.date.getDate() === date.getDate() &&
         entry.date.getMonth() === date.getMonth() &&
@@ -95,6 +111,21 @@ const Calendar = () => {
   const formatMonthYear = (date: Date) => {
     return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   };
+
+  if (!user) {
+    return null;
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <div className="max-w-4xl mx-auto px-6 py-12">
+          <p className="text-center">Loading calendar...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
