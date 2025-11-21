@@ -47,6 +47,32 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        brand: {
+          DEFAULT: "hsl(var(--brand))",
+          foreground: "hsl(var(--brand-foreground))",
+        },
+        mood: {
+          card: "hsl(var(--mood-card))",
+          great: "hsl(var(--mood-great))",
+          good: "hsl(var(--mood-good))",
+          ok: "hsl(var(--mood-ok))",
+          bad: "hsl(var(--mood-bad))",
+          awful: "hsl(var(--mood-awful))",
+        },
+        energy: {
+          card: "hsl(var(--energy-card))",
+          high: "hsl(var(--energy-high))",
+          "med-high": "hsl(var(--energy-med-high))",
+          medium: "hsl(var(--energy-medium))",
+          "med-low": "hsl(var(--energy-med-low))",
+          low: "hsl(var(--energy-low))",
+        },
+        reasons: {
+          card: "hsl(var(--reasons-card))",
+        },
+        journal: {
+          card: "hsl(var(--journal-card))",
+        },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",
