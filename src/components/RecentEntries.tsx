@@ -132,13 +132,22 @@ const RecentEntries = () => {
       {selectedEntry && (
         <EntryModal
           open={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
+          onClose={() => {
+            setIsModalOpen(false);
+            setSelectedEntry(null);
+          }}
           entry={{
+            id: selectedEntry.id,
             date: new Date(selectedEntry.entry_date),
             mood: selectedEntry.mood,
             energy: selectedEntry.energy,
             reasons: selectedEntry.reasons || [],
             journal: selectedEntry.journal_text || "",
+          }}
+          onEntryUpdated={() => {
+            fetchRecentEntries();
+            setIsModalOpen(false);
+            setSelectedEntry(null);
           }}
         />
       )}
