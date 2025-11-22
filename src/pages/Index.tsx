@@ -21,14 +21,14 @@ const Index = () => {
   const [reasons, setReasons] = useState<string[]>([]);
   const [journal, setJournal] = useState("");
   const [loading, setLoading] = useState(false);
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!user) {
+    if (!authLoading && !user) {
       navigate("/auth");
     }
-  }, [user, navigate]);
+  }, [user, authLoading, navigate]);
 
   const getCurrentDate = () => {
     const now = new Date();
@@ -73,6 +73,14 @@ const Index = () => {
       setLoading(false);
     }
   };
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-lg text-muted-foreground">Loading...</div>
+      </div>
+    );
+  }
 
   if (!user) {
     return null;
