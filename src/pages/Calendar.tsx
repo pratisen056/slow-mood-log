@@ -13,6 +13,7 @@ type MoodType = 'great' | 'good' | 'ok' | 'bad' | 'awful';
 type EnergyType = 'high' | 'med-high' | 'medium' | 'med-low' | 'low';
 
 interface EntryData {
+  id?: string;
   date: Date;
   mood: MoodType;
   energy: EnergyType;
@@ -64,6 +65,7 @@ const Calendar = () => {
       if (error) throw error;
 
       const formattedEntries: EntryData[] = (data || []).map((entry) => ({
+        id: entry.id,
         date: new Date(entry.entry_date),
         mood: entry.mood as MoodType,
         energy: entry.energy as EnergyType,
@@ -98,6 +100,12 @@ const Calendar = () => {
       setSelectedEntry(entry);
       setIsModalOpen(true);
     }
+  };
+
+  const handleEntryUpdated = () => {
+    fetchEntries();
+    setIsModalOpen(false);
+    setSelectedEntry(null);
   };
 
   const handlePreviousMonth = () => {
@@ -227,8 +235,12 @@ const Calendar = () => {
 
       <EntryModal 
         open={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
+        onClose={() => {
+          setIsModalOpen(false);
+          setSelectedEntry(null);
+        }}
         entry={selectedEntry}
+        onEntryUpdated={handleEntryUpdated}
       />
     </div>
   );
