@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
 import Header from "@/components/Header";
 import { Card } from "@/components/ui/card";
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
@@ -45,10 +47,16 @@ const moodColors = {
 const Analytics = () => {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [loading, setLoading] = useState(true);
+  const { user, loading: authLoading } = useAuth();
+  const navigate = useNavigate();
 
   useEffect(() => {
-    fetchEntries();
-  }, []);
+    if (!authLoading && !user) {
+      navigate("/auth");
+    } else if (user) {
+      fetchEntries();
+    }
+  }, [user, authLoading, navigate]);
 
   const fetchEntries = async () => {
     try {
@@ -135,7 +143,7 @@ const Analytics = () => {
     return count;
   })();
 
-  if (loading) {
+  if (authLoading || loading) {
     return (
       <div className="min-h-screen bg-background">
         <Header />
@@ -144,6 +152,10 @@ const Analytics = () => {
         </div>
       </div>
     );
+  }
+
+  if (!user) {
+    return null;
   }
 
   return (

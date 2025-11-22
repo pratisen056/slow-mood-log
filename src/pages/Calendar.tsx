@@ -43,16 +43,16 @@ const Calendar = () => {
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [entries, setEntries] = useState<EntryData[]>([]);
   const [loading, setLoading] = useState(true);
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!user) {
+    if (!authLoading && !user) {
       navigate("/auth");
-    } else {
+    } else if (user) {
       fetchEntries();
     }
-  }, [user, navigate]);
+  }, [user, authLoading, navigate]);
 
   const fetchEntries = async () => {
     try {
@@ -112,8 +112,15 @@ const Calendar = () => {
     return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   };
 
-  if (!user) {
-    return null;
+  if (authLoading || !user) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <div className="max-w-4xl mx-auto px-6 py-12">
+          <p className="text-center">Loading...</p>
+        </div>
+      </div>
+    );
   }
 
   if (loading) {
