@@ -88,11 +88,13 @@ const Analytics = () => {
     return date >= monthStart && date <= monthEnd;
   });
 
-  const moodDistribution = Object.keys(moodScores).map((mood) => ({
-    name: mood.charAt(0).toUpperCase() + mood.slice(1),
-    value: weekEntries.filter((e) => e.mood === mood).length,
-    color: moodColors[mood as MoodType],
-  }));
+  const moodDistribution = Object.keys(moodScores)
+    .map((mood) => ({
+      name: mood.charAt(0).toUpperCase() + mood.slice(1),
+      value: weekEntries.filter((e) => e.mood === mood).length,
+      color: moodColors[mood as MoodType],
+    }))
+    .filter((entry) => entry.value > 0);
 
   const weekDays = eachDayOfInterval({
     start: startOfWeek(new Date()),
