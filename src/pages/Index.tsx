@@ -5,6 +5,7 @@ import MoodSelector from "@/components/MoodSelector";
 import EnergySelector from "@/components/EnergySelector";
 import ReasonsInput from "@/components/ReasonsInput";
 import JournalInput from "@/components/JournalInput";
+import RecentEntries from "@/components/RecentEntries";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -110,6 +111,8 @@ const Index = () => {
             {loading ? "Saving..." : "Save Entry"}
           </Button>
         </div>
+
+        <RecentEntries />
       </main>
     </div>
   );
