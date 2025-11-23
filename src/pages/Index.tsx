@@ -90,31 +90,31 @@ const Index = () => {
     <div className="min-h-screen bg-background">
       <Header />
       
-      <main className="max-w-4xl mx-auto px-6 py-12">
-        <div className="mb-12 text-center">
-          <h2 className="text-4xl font-bold mb-3 text-foreground">
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 lg:py-12">
+        <div className="mb-8 sm:mb-12 text-center">
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-2 sm:mb-3 text-foreground">
             How are you today?
           </h2>
-          <p className="text-lg text-muted-foreground">
+          <p className="text-base sm:text-lg text-muted-foreground">
             {getCurrentDate()}
           </p>
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-4 sm:space-y-6">
           <MoodSelector selected={mood} onSelect={setMood} />
           
           <EnergySelector selected={energy} onSelect={setEnergy} />
           
           <ReasonsInput reasons={reasons} onReasonsChange={setReasons} />
           
-          <div className="bg-reasons-card rounded-3xl p-8 transition-all duration-300">
+          <div className="bg-reasons-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 transition-all duration-300">
             <JournalInput value={journal} onChange={setJournal} />
           </div>
 
           <Button
             onClick={handleSave}
             disabled={!mood || !energy || loading}
-            className="w-full h-14 text-lg font-semibold rounded-2xl bg-brand hover:bg-brand/90 text-brand-foreground shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full h-12 sm:h-14 text-base sm:text-lg font-semibold rounded-xl sm:rounded-2xl bg-brand hover:bg-brand/90 text-brand-foreground shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? "Saving..." : "Save Entry"}
           </Button>

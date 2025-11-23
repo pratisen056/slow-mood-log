@@ -145,15 +145,15 @@ const EntryModal = ({ open, onClose, entry, onEntryUpdated }: EntryModalProps) =
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto bg-background">
+      <DialogContent className="sm:max-w-[600px] max-w-[95vw] max-h-[90vh] overflow-y-auto bg-background">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-bold text-foreground">
+          <DialogTitle className="text-xl sm:text-2xl font-bold text-foreground">
             {formatDate(entry.date)}
           </DialogTitle>
         </DialogHeader>
         
         {isEditing ? (
-          <div className="space-y-6 py-4">
+          <div className="space-y-4 sm:space-y-6 py-4">
             {/* Edit Mode */}
             <MoodSelector
               selected={editedMood || undefined}
@@ -170,8 +170,8 @@ const EntryModal = ({ open, onClose, entry, onEntryUpdated }: EntryModalProps) =
               onReasonsChange={setEditedReasons}
             />
 
-            <div className="bg-journal-card rounded-3xl p-8">
-              <h3 className="text-2xl font-bold mb-6 text-foreground">How was your day?</h3>
+            <div className="bg-journal-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8">
+              <h3 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6 text-foreground">How was your day?</h3>
               <JournalInput
                 value={editedJournal}
                 onChange={setEditedJournal}
@@ -179,10 +179,10 @@ const EntryModal = ({ open, onClose, entry, onEntryUpdated }: EntryModalProps) =
             </div>
 
             {/* Edit Action Buttons */}
-            <div className="flex gap-3 pt-4">
+            <div className="flex flex-col sm:flex-row gap-3 pt-4">
               <Button 
                 variant="outline" 
-                className="flex-1"
+                className="flex-1 min-h-[44px]"
                 onClick={handleCancelEdit}
                 disabled={loading}
               >
@@ -190,7 +190,7 @@ const EntryModal = ({ open, onClose, entry, onEntryUpdated }: EntryModalProps) =
                 Cancel
               </Button>
               <Button 
-                className="flex-1 bg-brand hover:bg-brand/90 text-brand-foreground"
+                className="flex-1 bg-brand hover:bg-brand/90 text-brand-foreground min-h-[44px]"
                 onClick={handleSaveEdit}
                 disabled={loading || !editedMood || !editedEnergy}
               >
@@ -199,34 +199,34 @@ const EntryModal = ({ open, onClose, entry, onEntryUpdated }: EntryModalProps) =
             </div>
           </div>
         ) : (
-          <div className="space-y-6 py-4">
+          <div className="space-y-4 sm:space-y-6 py-4">
             {/* View Mode */}
-            <div className="bg-mood-card rounded-2xl p-6">
-              <h3 className="text-sm font-medium text-muted-foreground mb-3">Mood</h3>
+            <div className="bg-mood-card rounded-2xl p-4 sm:p-6">
+              <h3 className="text-xs sm:text-sm font-medium text-muted-foreground mb-3">Mood</h3>
               <div className="flex items-center gap-3">
-                <span className="text-5xl">{moodEmojis[entry.mood]}</span>
-                <span className="text-2xl font-semibold text-foreground">
+                <span className="text-4xl sm:text-5xl">{moodEmojis[entry.mood]}</span>
+                <span className="text-xl sm:text-2xl font-semibold text-foreground">
                   {moodLabels[entry.mood]}
                 </span>
               </div>
             </div>
 
-            <div className="bg-energy-card rounded-2xl p-6">
-              <h3 className="text-sm font-medium text-muted-foreground mb-3">Energy Level</h3>
-              <Badge className="text-lg px-4 py-2 bg-brand text-brand-foreground">
+            <div className="bg-energy-card rounded-2xl p-4 sm:p-6">
+              <h3 className="text-xs sm:text-sm font-medium text-muted-foreground mb-3">Energy Level</h3>
+              <Badge className="text-base sm:text-lg px-3 sm:px-4 py-1.5 sm:py-2 bg-brand text-brand-foreground">
                 {energyLabels[entry.energy]}
               </Badge>
             </div>
 
             {entry.reasons.length > 0 && (
-              <div className="bg-reasons-card rounded-2xl p-6">
-                <h3 className="text-sm font-medium text-muted-foreground mb-3">Reasons</h3>
+              <div className="bg-reasons-card rounded-2xl p-4 sm:p-6">
+                <h3 className="text-xs sm:text-sm font-medium text-muted-foreground mb-3">Reasons</h3>
                 <div className="flex flex-wrap gap-2">
                   {entry.reasons.map((reason, index) => (
                     <Badge 
                       key={index}
                       variant="secondary"
-                      className="px-3 py-1"
+                      className="px-3 py-1.5 text-sm"
                     >
                       {reason}
                     </Badge>
@@ -236,19 +236,19 @@ const EntryModal = ({ open, onClose, entry, onEntryUpdated }: EntryModalProps) =
             )}
 
             {entry.journal && (
-              <div className="bg-journal-card rounded-2xl p-6">
-                <h3 className="text-sm font-medium text-muted-foreground mb-3">Journal Entry</h3>
-                <p className="text-foreground leading-relaxed whitespace-pre-wrap">
+              <div className="bg-journal-card rounded-2xl p-4 sm:p-6">
+                <h3 className="text-xs sm:text-sm font-medium text-muted-foreground mb-3">Journal Entry</h3>
+                <p className="text-foreground text-sm sm:text-base leading-relaxed whitespace-pre-wrap">
                   {entry.journal}
                 </p>
               </div>
             )}
 
             {/* View Action Buttons */}
-            <div className="flex gap-3 pt-4">
+            <div className="flex flex-col sm:flex-row gap-3 pt-4">
               <Button 
                 variant="outline" 
-                className="flex-1"
+                className="flex-1 min-h-[44px] order-3 sm:order-1"
                 onClick={onClose}
               >
                 Close
@@ -257,12 +257,13 @@ const EntryModal = ({ open, onClose, entry, onEntryUpdated }: EntryModalProps) =
                 variant="outline"
                 onClick={handleDelete}
                 disabled={loading}
-                className="text-destructive hover:text-destructive"
+                className="text-destructive hover:text-destructive min-h-[44px] order-2"
               >
-                <Trash2 className="w-4 h-4" />
+                <Trash2 className="w-4 h-4 mr-2 sm:mr-0" />
+                <span className="sm:hidden">Delete Entry</span>
               </Button>
               <Button 
-                className="flex-1 bg-brand hover:bg-brand/90 text-brand-foreground"
+                className="flex-1 bg-brand hover:bg-brand/90 text-brand-foreground min-h-[44px] order-1 sm:order-3"
                 onClick={handleEdit}
               >
                 <Edit2 className="w-4 h-4 mr-2" />

@@ -30,8 +30,8 @@ const ReasonsInput = ({ reasons, onReasonsChange }: ReasonsInputProps) => {
   };
 
   return (
-    <div className="bg-reasons-card rounded-3xl p-8 transition-all duration-300">
-      <h3 className="text-2xl font-bold mb-6 text-foreground">What's contributing?</h3>
+    <div className="bg-reasons-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 transition-all duration-300">
+      <h3 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6 text-foreground">What's contributing?</h3>
       
       <div className="space-y-4">
         <div>
@@ -44,7 +44,7 @@ const ReasonsInput = ({ reasons, onReasonsChange }: ReasonsInputProps) => {
             onKeyPress={handleKeyPress}
             onBlur={addReason}
             placeholder="Select or add reasons..."
-            className="bg-white border-none shadow-sm focus:shadow-md transition-shadow"
+            className="bg-white border-none shadow-sm focus:shadow-md transition-shadow h-11 sm:h-10"
           />
         </div>
 
@@ -54,17 +54,18 @@ const ReasonsInput = ({ reasons, onReasonsChange }: ReasonsInputProps) => {
               <div
                 key={reason}
                 className={cn(
-                  "inline-flex items-center gap-2 px-3 py-1.5",
+                  "inline-flex items-center gap-2 px-3 py-2 sm:py-1.5",
                   "bg-white rounded-full shadow-sm",
-                  "text-sm font-medium text-foreground"
+                  "text-sm font-medium text-foreground min-h-[44px] sm:min-h-0"
                 )}
               >
                 <span>{reason}</span>
                 <button
                   onClick={() => removeReason(reason)}
-                  className="hover:text-brand transition-colors"
+                  className="hover:text-brand transition-colors p-1 -mr-1"
+                  aria-label="Remove reason"
                 >
-                  <X className="w-3 h-3" />
+                  <X className="w-4 h-4 sm:w-3 sm:h-3" />
                 </button>
               </div>
             ))}

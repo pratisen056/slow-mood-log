@@ -163,50 +163,50 @@ const Analytics = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <div className="container mx-auto px-4 py-8 max-w-6xl">
-        <h1 className="text-4xl font-bold mb-8">Analytics & Insights</h1>
+      <div className="container mx-auto px-4 sm:px-6 py-6 sm:py-8 max-w-6xl">
+        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-6 sm:mb-8">Analytics & Insights</h1>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          <Card className="p-6">
-            <p className="text-sm text-muted-foreground">Avg Mood Score</p>
-            <p className="text-4xl font-bold">{avgMood}</p>
-            <div className="flex items-center gap-1 text-sm text-muted-foreground mt-2">
-              <TrendingUp className="w-4 h-4" />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
+          <Card className="p-4 sm:p-6">
+            <p className="text-xs sm:text-sm text-muted-foreground">Avg Mood Score</p>
+            <p className="text-2xl sm:text-3xl lg:text-4xl font-bold">{avgMood}</p>
+            <div className="flex items-center gap-1 text-xs sm:text-sm text-muted-foreground mt-2">
+              <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4" />
               <span>This month</span>
             </div>
           </Card>
 
-          <Card className="p-6">
-            <p className="text-sm text-muted-foreground">Avg Energy</p>
-            <p className="text-4xl font-bold">{avgEnergy}</p>
-            <div className="flex items-center gap-1 text-sm text-muted-foreground mt-2">
-              <Minus className="w-4 h-4" />
+          <Card className="p-4 sm:p-6">
+            <p className="text-xs sm:text-sm text-muted-foreground">Avg Energy</p>
+            <p className="text-2xl sm:text-3xl lg:text-4xl font-bold">{avgEnergy}</p>
+            <div className="flex items-center gap-1 text-xs sm:text-sm text-muted-foreground mt-2">
+              <Minus className="w-3 h-3 sm:w-4 sm:h-4" />
               <span>This month</span>
             </div>
           </Card>
 
-          <Card className="p-6">
-            <p className="text-sm text-muted-foreground">Total Entries</p>
-            <p className="text-4xl font-bold">{monthEntries.length}</p>
-            <div className="flex items-center gap-1 text-sm text-muted-foreground mt-2">
-              <TrendingUp className="w-4 h-4" />
+          <Card className="p-4 sm:p-6">
+            <p className="text-xs sm:text-sm text-muted-foreground">Total Entries</p>
+            <p className="text-2xl sm:text-3xl lg:text-4xl font-bold">{monthEntries.length}</p>
+            <div className="flex items-center gap-1 text-xs sm:text-sm text-muted-foreground mt-2">
+              <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4" />
               <span>This month</span>
             </div>
           </Card>
 
-          <Card className="p-6">
-            <p className="text-sm text-muted-foreground">Current Streak</p>
-            <p className="text-4xl font-bold">{streak}</p>
-            <div className="flex items-center gap-1 text-sm text-muted-foreground mt-2">
+          <Card className="p-4 sm:p-6">
+            <p className="text-xs sm:text-sm text-muted-foreground">Current Streak</p>
+            <p className="text-2xl sm:text-3xl lg:text-4xl font-bold">{streak}</p>
+            <div className="flex items-center gap-1 text-xs sm:text-sm text-muted-foreground mt-2">
               <span>days</span>
             </div>
           </Card>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-8 mb-8">
-          <Card className="p-6">
-            <h2 className="text-xl font-bold mb-4">Weekly Mood Distribution</h2>
-            <ResponsiveContainer width="100%" height={300}>
+        <div className="grid md:grid-cols-2 gap-6 sm:gap-8 mb-6 sm:mb-8">
+          <Card className="p-4 sm:p-6">
+            <h2 className="text-lg sm:text-xl font-bold mb-3 sm:mb-4">Weekly Mood Distribution</h2>
+            <ResponsiveContainer width="100%" height={250}>
               <PieChart>
                 <Pie
                   data={moodDistribution}
@@ -227,15 +227,15 @@ const Analytics = () => {
             </ResponsiveContainer>
           </Card>
 
-          <Card className="p-6">
-            <h2 className="text-xl font-bold mb-4">Energy Levels This Week</h2>
-            <ResponsiveContainer width="100%" height={300}>
+          <Card className="p-4 sm:p-6">
+            <h2 className="text-lg sm:text-xl font-bold mb-3 sm:mb-4">Energy Levels This Week</h2>
+            <ResponsiveContainer width="100%" height={250}>
               <LineChart data={energyTrends}>
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="day" />
-                <YAxis domain={[0, 5]} />
+                <XAxis dataKey="day" tick={{ fontSize: 12 }} />
+                <YAxis domain={[0, 5]} tick={{ fontSize: 12 }} />
                 <Tooltip />
-                <Legend />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
                 <Line
                   type="monotone"
                   dataKey="energy"
@@ -248,13 +248,13 @@ const Analytics = () => {
           </Card>
         </div>
 
-        <Card className="p-6">
-          <h2 className="text-xl font-bold mb-4">Monthly Insights</h2>
+        <Card className="p-4 sm:p-6">
+          <h2 className="text-lg sm:text-xl font-bold mb-3 sm:mb-4">Monthly Insights</h2>
           <div className="space-y-2">
-            <p className="text-muted-foreground">
+            <p className="text-sm sm:text-base text-muted-foreground">
               <span className="font-medium">Most Common Reason:</span> {mostCommonReason}
             </p>
-            <p className="text-muted-foreground">
+            <p className="text-sm sm:text-base text-muted-foreground">
               <span className="font-medium">Total Monthly Entries:</span> {monthEntries.length}
             </p>
           </div>

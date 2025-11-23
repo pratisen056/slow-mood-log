@@ -23,31 +23,31 @@ interface MoodSelectorProps {
 
 const MoodSelector = ({ selected, onSelect }: MoodSelectorProps) => {
   return (
-    <div className="bg-mood-card rounded-3xl p-8 transition-all duration-300">
-      <h3 className="text-2xl font-bold mb-6 text-foreground">Your Mood</h3>
-      <div className="flex justify-between gap-4">
+    <div className="bg-mood-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 transition-all duration-300">
+      <h3 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6 text-foreground">Your Mood</h3>
+      <div className="grid grid-cols-5 gap-2 sm:gap-3 lg:gap-4">
         {moods.map((mood) => (
           <button
             key={mood.value}
             onClick={() => onSelect(mood.value)}
             className={cn(
-              "flex flex-col items-center gap-3 transition-all duration-300",
-              "hover:scale-105"
+              "flex flex-col items-center gap-2 sm:gap-3 transition-all duration-300",
+              "hover:scale-105 touch-manipulation"
             )}
           >
             <div
               className={cn(
-                "w-20 h-20 rounded-full flex items-center justify-center text-4xl",
+                "w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-full flex items-center justify-center text-2xl sm:text-3xl lg:text-4xl",
                 "transition-all duration-300",
                 selected === mood.value
-                  ? "bg-brand shadow-lg ring-4 ring-brand/30"
+                  ? "bg-brand shadow-lg ring-2 sm:ring-4 ring-brand/30"
                   : "bg-white shadow-sm hover:shadow-md"
               )}
             >
               {mood.emoji}
             </div>
             <span className={cn(
-              "text-sm font-medium transition-colors",
+              "text-xs sm:text-sm font-medium transition-colors",
               selected === mood.value ? "text-brand" : "text-foreground/70"
             )}>
               {mood.label}
