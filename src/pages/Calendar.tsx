@@ -96,10 +96,9 @@ const Calendar = () => {
     setSelectedDate(date);
     const entry = getEntryForDate(date);
     
-    if (entry) {
-      setSelectedEntry(entry);
-      setIsModalOpen(true);
-    }
+    // Always open modal - either with existing entry or for new entry creation
+    setSelectedEntry(entry || null);
+    setIsModalOpen(true);
   };
 
   const handleEntryUpdated = () => {
@@ -240,6 +239,7 @@ const Calendar = () => {
           setSelectedEntry(null);
         }}
         entry={selectedEntry}
+        selectedDate={selectedDate}
         onEntryUpdated={handleEntryUpdated}
       />
     </div>

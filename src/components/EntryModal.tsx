@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Trash2, Edit2, X } from "lucide-react";
+import { format } from "date-fns";
 import MoodSelector from "./MoodSelector";
 import EnergySelector from "./EnergySelector";
 import ReasonsInput from "./ReasonsInput";
@@ -24,6 +25,7 @@ interface EntryModalProps {
   onClose: () => void;
   entry: EntryData | null;
   onEntryUpdated?: () => void;
+  selectedDate?: Date;
 }
 
 const moodEmojis = {
@@ -50,7 +52,7 @@ const energyLabels = {
   low: 'Low Energy'
 };
 
-const EntryModal = ({ open, onClose, entry, onEntryUpdated }: EntryModalProps) => {
+const EntryModal = ({ open, onClose, entry, onEntryUpdated, selectedDate }: EntryModalProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const [editedMood, setEditedMood] = useState<EntryData['mood'] | null>(null);
   const [editedEnergy, setEditedEnergy] = useState<EntryData['energy'] | null>(null);
@@ -58,7 +60,9 @@ const EntryModal = ({ open, onClose, entry, onEntryUpdated }: EntryModalProps) =
   const [editedJournal, setEditedJournal] = useState("");
   const [loading, setLoading] = useState(false);
 
-  if (!entry) return null;
+  // If no entry exists, we're in create mode
+  const isCreateMode = !entry;
+  const displayDate = entry?.date || selectedDate || new Date();
 
   const handleEdit = () => {
     setEditedMood(entry.mood);
@@ -77,32 +81,53 @@ const EntryModal = ({ open, onClose, entry, onEntryUpdated }: EntryModalProps) =
   };
 
   const handleSaveEdit = async () => {
-    if (!entry.id || !editedMood || !editedEnergy) {
+    if (!editedMood || !editedEnergy) {
       toast.error("Please fill in all required fields");
       return;
     }
 
     setLoading(true);
     try {
-      const { error } = await supabase
-        .from("entries")
-        .update({
-          mood: editedMood,
-          energy: editedEnergy,
-          reasons: editedReasons,
-          journal_text: editedJournal || null,
-        })
-        .eq("id", entry.id);
+      if (isCreateMode) {
+        // Create new entry
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) throw new Error("Not authenticated");
 
-      if (error) throw error;
+        const { error } = await supabase
+          .from("entries")
+          .insert({
+            user_id: user.id,
+            entry_date: format(displayDate, 'yyyy-MM-dd'),
+            mood: editedMood,
+            energy: editedEnergy,
+            reasons: editedReasons,
+            journal_text: editedJournal || null,
+          });
 
-      toast.success("Entry updated successfully!");
+        if (error) throw error;
+        toast.success("Entry created successfully!");
+      } else {
+        // Update existing entry
+        const { error } = await supabase
+          .from("entries")
+          .update({
+            mood: editedMood,
+            energy: editedEnergy,
+            reasons: editedReasons,
+            journal_text: editedJournal || null,
+          })
+          .eq("id", entry!.id);
+
+        if (error) throw error;
+        toast.success("Entry updated successfully!");
+      }
+
       setIsEditing(false);
       onEntryUpdated?.();
       onClose();
     } catch (error) {
-      console.error("Error updating entry:", error);
-      toast.error("Failed to update entry");
+      console.error("Error saving entry:", error);
+      toast.error("Failed to save entry");
     } finally {
       setLoading(false);
     }
@@ -148,11 +173,11 @@ const EntryModal = ({ open, onClose, entry, onEntryUpdated }: EntryModalProps) =
       <DialogContent className="sm:max-w-[600px] max-w-[95vw] max-h-[90vh] overflow-y-auto bg-background">
         <DialogHeader>
           <DialogTitle className="text-xl sm:text-2xl font-bold text-foreground">
-            {formatDate(entry.date)}
+            {isCreateMode ? `New Entry - ${formatDate(displayDate)}` : formatDate(displayDate)}
           </DialogTitle>
         </DialogHeader>
         
-        {isEditing ? (
+        {isEditing || isCreateMode ? (
           <div className="space-y-4 sm:space-y-6 py-4">
             {/* Edit Mode */}
             <MoodSelector
@@ -178,23 +203,25 @@ const EntryModal = ({ open, onClose, entry, onEntryUpdated }: EntryModalProps) =
               />
             </div>
 
-            {/* Edit Action Buttons */}
+            {/* Edit/Create Action Buttons */}
             <div className="flex flex-col sm:flex-row gap-3 pt-4">
-              <Button 
-                variant="outline" 
-                className="flex-1 min-h-[44px]"
-                onClick={handleCancelEdit}
-                disabled={loading}
-              >
-                <X className="w-4 h-4 mr-2" />
-                Cancel
-              </Button>
+              {!isCreateMode && (
+                <Button 
+                  variant="outline" 
+                  className="flex-1 min-h-[44px]"
+                  onClick={handleCancelEdit}
+                  disabled={loading}
+                >
+                  <X className="w-4 h-4 mr-2" />
+                  Cancel
+                </Button>
+              )}
               <Button 
                 className="flex-1 bg-brand hover:bg-brand/90 text-brand-foreground min-h-[44px]"
                 onClick={handleSaveEdit}
                 disabled={loading || !editedMood || !editedEnergy}
               >
-                {loading ? "Saving..." : "Save Changes"}
+                {loading ? "Saving..." : isCreateMode ? "Create Entry" : "Save Changes"}
               </Button>
             </div>
           </div>
