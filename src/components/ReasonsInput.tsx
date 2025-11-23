@@ -1,20 +1,42 @@
 import { useState } from "react";
-import { Input } from "./ui/input";
-import { X } from "lucide-react";
+import { X, Check, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "./ui/button";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "./ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 
 interface ReasonsInputProps {
   reasons: string[];
   onReasonsChange: (reasons: string[]) => void;
 }
 
-const ReasonsInput = ({ reasons, onReasonsChange }: ReasonsInputProps) => {
-  const [inputValue, setInputValue] = useState("");
+const PREDEFINED_REASONS = [
+  "Work stress",
+  "Good sleep",
+  "Exercise",
+  "Social time",
+  "Family time",
+  "Poor sleep",
+  "Health issues",
+  "Relationship issues",
+  "Achievement",
+  "Financial stress",
+  "Weather",
+  "Diet",
+  "Meditation",
+  "Deadline pressure",
+  "Vacation",
+];
 
-  const addReason = () => {
-    if (inputValue.trim() && !reasons.includes(inputValue.trim())) {
-      onReasonsChange([...reasons, inputValue.trim()]);
-      setInputValue("");
+const ReasonsInput = ({ reasons, onReasonsChange }: ReasonsInputProps) => {
+  const [open, setOpen] = useState(false);
+  const [searchValue, setSearchValue] = useState("");
+
+  const addReason = (reason: string) => {
+    if (reason.trim() && !reasons.includes(reason.trim())) {
+      onReasonsChange([...reasons, reason.trim()]);
+      setSearchValue("");
+      setOpen(false);
     }
   };
 
@@ -22,12 +44,16 @@ const ReasonsInput = ({ reasons, onReasonsChange }: ReasonsInputProps) => {
     onReasonsChange(reasons.filter((r) => r !== reasonToRemove));
   };
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      addReason();
-    }
-  };
+  const filteredReasons = PREDEFINED_REASONS.filter(
+    (reason) =>
+      !reasons.includes(reason) &&
+      reason.toLowerCase().includes(searchValue.toLowerCase())
+  );
+
+  const showAddCustom =
+    searchValue.trim() &&
+    !reasons.includes(searchValue.trim()) &&
+    !PREDEFINED_REASONS.some((r) => r.toLowerCase() === searchValue.toLowerCase());
 
   return (
     <div className="bg-reasons-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 transition-all duration-300">
@@ -38,14 +64,62 @@ const ReasonsInput = ({ reasons, onReasonsChange }: ReasonsInputProps) => {
           <label className="block text-sm font-medium text-foreground/70 mb-2">
             Reasons
           </label>
-          <Input
-            value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
-            onKeyPress={handleKeyPress}
-            onBlur={addReason}
-            placeholder="Select or add reasons..."
-            className="bg-white border-none shadow-sm focus:shadow-md transition-shadow h-11 sm:h-10"
-          />
+          <Popover open={open} onOpenChange={setOpen}>
+            <PopoverTrigger asChild>
+              <Button
+                variant="outline"
+                role="combobox"
+                aria-expanded={open}
+                className="w-full justify-between bg-white border-none shadow-sm hover:shadow-md transition-shadow h-11 sm:h-10"
+              >
+                <span className="text-muted-foreground">Select or add reasons...</span>
+                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-full p-0" align="start">
+              <Command>
+                <CommandInput
+                  placeholder="Search or type custom reason..."
+                  value={searchValue}
+                  onValueChange={setSearchValue}
+                />
+                <CommandList>
+                  <CommandEmpty>
+                    {showAddCustom ? (
+                      <div className="py-6 text-center text-sm">
+                        <Button
+                          variant="ghost"
+                          className="w-full"
+                          onClick={() => addReason(searchValue)}
+                        >
+                          Add "{searchValue}"
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="py-6 text-center text-sm">No reasons found.</div>
+                    )}
+                  </CommandEmpty>
+                  <CommandGroup>
+                    {filteredReasons.map((reason) => (
+                      <CommandItem
+                        key={reason}
+                        value={reason}
+                        onSelect={() => addReason(reason)}
+                      >
+                        <Check
+                          className={cn(
+                            "mr-2 h-4 w-4",
+                            reasons.includes(reason) ? "opacity-100" : "opacity-0"
+                          )}
+                        />
+                        {reason}
+                      </CommandItem>
+                    ))}
+                  </CommandGroup>
+                </CommandList>
+              </Command>
+            </PopoverContent>
+          </Popover>
         </div>
 
         {reasons.length > 0 && (
