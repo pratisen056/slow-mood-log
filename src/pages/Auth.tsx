@@ -120,11 +120,11 @@ const Auth = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-md p-8">
-        <h1 className="text-3xl font-bold text-center mb-2">
+      <Card className="w-full max-w-md p-6 sm:p-8">
+        <h1 className="text-2xl sm:text-3xl font-bold text-center mb-2">
           {isLogin ? "Welcome Back" : "Create Account"}
         </h1>
-        <p className="text-center text-muted-foreground mb-6">
+        <p className="text-sm sm:text-base text-center text-muted-foreground mb-6">
           {isLogin ? "Log in to track your mood" : "Sign up to start tracking"}
         </p>
         
@@ -137,6 +137,7 @@ const Auth = () => {
               onChange={(e) => setEmail(e.target.value)}
               required
               disabled={loading}
+              className="h-11 sm:h-10"
             />
           </div>
           <div>
@@ -147,9 +148,10 @@ const Auth = () => {
               onChange={(e) => setPassword(e.target.value)}
               required
               disabled={loading}
+              className="h-11 sm:h-10"
             />
           </div>
-          <Button type="submit" className="w-full" disabled={loading}>
+          <Button type="submit" className="w-full min-h-[44px]" disabled={loading}>
             {loading ? "Loading..." : isLogin ? "Log In" : "Sign Up"}
           </Button>
         </form>
@@ -157,7 +159,7 @@ const Auth = () => {
         <div className="mt-4 text-center">
           <button
             onClick={() => setIsLogin(!isLogin)}
-            className="text-sm text-primary hover:underline"
+            className="text-sm text-primary hover:underline min-h-[44px] py-2"
             disabled={loading}
           >
             {isLogin

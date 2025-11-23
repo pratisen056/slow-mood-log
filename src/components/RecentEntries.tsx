@@ -82,27 +82,27 @@ const RecentEntries = () => {
 
   return (
     <>
-      <div className="mt-12">
-        <h2 className="text-3xl font-bold mb-6 text-foreground">Recent Journal Entries</h2>
-        <div className="space-y-4">
+      <div className="mt-8 sm:mt-12">
+        <h2 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-6 text-foreground">Recent Journal Entries</h2>
+        <div className="space-y-3 sm:space-y-4">
           {entries.map((entry) => (
             <Card 
               key={entry.id} 
               className="hover:shadow-lg transition-all duration-300 cursor-pointer"
               onClick={() => handleReadMore(entry)}
             >
-              <CardContent className="p-6">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-start gap-4 flex-1">
-                    <div className="text-4xl">{moodEmojis[entry.mood]}</div>
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
-                        <p className="text-lg font-semibold text-foreground">
+              <CardContent className="p-4 sm:p-6">
+                <div className="flex flex-col sm:flex-row items-start justify-between gap-3 sm:gap-4">
+                  <div className="flex items-start gap-3 sm:gap-4 flex-1 w-full">
+                    <div className="text-3xl sm:text-4xl">{moodEmojis[entry.mood]}</div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 mb-2">
+                        <p className="text-base sm:text-lg font-semibold text-foreground">
                           {format(new Date(entry.entry_date), "MMMM d, yyyy")}
                         </p>
                         <Badge 
                           variant="outline" 
-                          className={energyColors[entry.energy]}
+                          className={`${energyColors[entry.energy]} text-xs sm:text-sm w-fit`}
                         >
                           {energyLabels[entry.energy]} Energy
                         </Badge>
@@ -118,7 +118,7 @@ const RecentEntries = () => {
                   <Button 
                     variant="ghost" 
                     size="sm"
-                    className="hover:bg-brand/10"
+                    className="hover:bg-brand/10 self-end sm:self-auto"
                   >
                     Read more
                   </Button>
