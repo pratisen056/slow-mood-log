@@ -22,7 +22,7 @@ interface EnergySelectorProps {
 
 const EnergySelector = ({ selected, onSelect }: EnergySelectorProps) => {
   return (
-    <div className="bg-energy-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 transition-all duration-300">
+    <div className="bg-energy-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 transition-all duration-300 animate-fade-in">
       <h3 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6 text-foreground">Your Energy</h3>
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-3">
         {energyLevels.map((energy) => (
@@ -31,10 +31,10 @@ const EnergySelector = ({ selected, onSelect }: EnergySelectorProps) => {
             onClick={() => onSelect(energy.value)}
             className={cn(
               "px-4 sm:px-5 lg:px-6 py-2.5 sm:py-3 rounded-full font-medium transition-all duration-300 text-sm sm:text-base",
-              "hover:scale-105 touch-manipulation min-h-[44px]",
+              "hover:scale-105 active:scale-95 touch-manipulation min-h-[44px]",
               selected === energy.value
                 ? "bg-brand text-brand-foreground shadow-lg"
-                : "bg-white text-foreground/70 shadow-sm hover:shadow-md"
+                : "bg-white dark:bg-card text-foreground/70 shadow-sm hover:shadow-md"
             )}
           >
             {energy.label}

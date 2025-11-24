@@ -71,6 +71,69 @@ All colors MUST be HSL.
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
+
+  .dark {
+    --background: 224 71% 4%;
+    --foreground: 213 31% 91%;
+
+    --card: 224 71% 6%;
+    --card-foreground: 213 31% 91%;
+
+    --popover: 224 71% 6%;
+    --popover-foreground: 213 31% 91%;
+
+    --primary: 17 88% 60%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 215 28% 17%;
+    --secondary-foreground: 213 31% 91%;
+
+    --muted: 215 28% 17%;
+    --muted-foreground: 217.9 10.6% 64.9%;
+
+    --accent: 17 88% 60%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 215 28% 17%;
+    --input: 215 28% 17%;
+    --ring: 17 88% 60%;
+
+    /* Slowpoke brand colors */
+    --brand: 17 88% 60%;
+    --brand-foreground: 0 0% 100%;
+
+    /* Card backgrounds - darker versions */
+    --mood-card: 349 50% 15%;
+    --energy-card: 152 40% 15%;
+    --reasons-card: 214 50% 15%;
+    --journal-card: 48 50% 15%;
+
+    /* Mood colors - adjusted for dark mode */
+    --mood-great: 160 60% 55%;
+    --mood-good: 213 93% 67%;
+    --mood-ok: 43 96% 56%;
+    --mood-bad: 27 96% 61%;
+    --mood-awful: 0 91% 71%;
+
+    /* Energy colors - same as light mode */
+    --energy-high: 160 60% 55%;
+    --energy-med-high: 79 70% 60%;
+    --energy-medium: 43 96% 56%;
+    --energy-med-low: 27 96% 61%;
+    --energy-low: 0 91% 71%;
+
+    --sidebar-background: 224 71% 4%;
+    --sidebar-foreground: 213 31% 91%;
+    --sidebar-primary: 213 31% 91%;
+    --sidebar-primary-foreground: 224 71% 4%;
+    --sidebar-accent: 215 28% 17%;
+    --sidebar-accent-foreground: 213 31% 91%;
+    --sidebar-border: 215 28% 17%;
+    --sidebar-ring: 17 88% 60%;
+  }
 }
 
 @layer base {
