@@ -42,6 +42,13 @@ const Header = () => {
                 >
                   Analytics
                 </NavLink>
+                <NavLink
+                  to="/journal"
+                  className="text-sm lg:text-base text-foreground hover:text-brand transition-colors font-medium"
+                  activeClassName="text-brand"
+                >
+                  Journal
+                </NavLink>
                 <Button variant="outline" onClick={signOut} size="sm">
                   Logout
                 </Button>
@@ -91,6 +98,14 @@ const Header = () => {
               onClick={() => setMobileMenuOpen(false)}
             >
               Analytics
+            </NavLink>
+            <NavLink
+              to="/journal"
+              className="text-base text-foreground hover:text-brand transition-colors font-medium py-2"
+              activeClassName="text-brand"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Journal
             </NavLink>
             <Button 
               variant="outline" 
