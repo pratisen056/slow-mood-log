@@ -117,8 +117,14 @@ const JournalArchive = () => {
     if (dateRange.from) {
       filtered = filtered.filter((entry) => {
         const entryDate = new Date(entry.entry_date);
+        entryDate.setHours(0, 0, 0, 0);
+        
         const fromDate = new Date(dateRange.from!);
+        fromDate.setHours(0, 0, 0, 0);
+        
         const toDate = dateRange.to ? new Date(dateRange.to) : new Date();
+        toDate.setHours(23, 59, 59, 999);
+        
         return entryDate >= fromDate && entryDate <= toDate;
       });
     }
