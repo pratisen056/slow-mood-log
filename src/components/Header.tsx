@@ -2,20 +2,13 @@ import { NavLink } from "./NavLink";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "./ui/button";
 import { useNavigate } from "react-router-dom";
-import { Menu, X, Moon, Sun } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { useState } from "react";
-import { cn } from "@/lib/utils";
-import { useTheme } from "./ThemeProvider";
 
 const Header = () => {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { theme, setTheme } = useTheme();
-
-  const toggleTheme = () => {
-    setTheme(theme === "dark" ? "light" : "dark");
-  };
 
   return (
     <header className="bg-background border-b border-border sticky top-0 z-50">
@@ -55,60 +48,19 @@ const Header = () => {
                 >
                   Journal
                 </NavLink>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={toggleTheme}
-                  className="transition-transform hover:scale-110"
-                >
-                  {theme === "dark" ? (
-                    <Sun className="h-5 w-5 transition-transform rotate-0 scale-100" />
-                  ) : (
-                    <Moon className="h-5 w-5 transition-transform rotate-0 scale-100" />
-                  )}
-                  <span className="sr-only">Toggle theme</span>
-                </Button>
                 <Button variant="outline" onClick={signOut} size="sm">
                   Logout
                 </Button>
               </>
             ) : (
-              <>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={toggleTheme}
-                  className="transition-transform hover:scale-110"
-                >
-                  {theme === "dark" ? (
-                    <Sun className="h-5 w-5" />
-                  ) : (
-                    <Moon className="h-5 w-5" />
-                  )}
-                  <span className="sr-only">Toggle theme</span>
-                </Button>
-                <Button onClick={() => navigate("/auth")} size="sm">
-                  Login
-                </Button>
-              </>
+              <Button onClick={() => navigate("/auth")} size="sm">
+                Login
+              </Button>
             )}
           </nav>
 
           {/* Mobile Menu Button */}
           <div className="md:hidden flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={toggleTheme}
-              className="transition-transform hover:scale-110"
-            >
-              {theme === "dark" ? (
-                <Sun className="h-5 w-5" />
-              ) : (
-                <Moon className="h-5 w-5" />
-              )}
-              <span className="sr-only">Toggle theme</span>
-            </Button>
             {user && (
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
