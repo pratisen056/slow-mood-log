@@ -33,8 +33,24 @@ interface Entry {
 
 const ENTRIES_PER_PAGE = 10;
 
-const MOOD_OPTIONS = ["Great", "Good", "OK", "Bad", "Awful"];
-const ENERGY_OPTIONS = ["High", "Med-High", "Medium", "Med-Low", "Low"];
+type MoodValue = 'great' | 'good' | 'ok' | 'bad' | 'awful';
+type EnergyValue = 'high' | 'med-high' | 'medium' | 'med-low' | 'low';
+
+const MOOD_OPTIONS: Array<{ value: MoodValue; label: string; emoji: string }> = [
+  { value: 'great', label: 'Great', emoji: '😄' },
+  { value: 'good', label: 'Good', emoji: '🙂' },
+  { value: 'ok', label: 'OK', emoji: '😐' },
+  { value: 'bad', label: 'Bad', emoji: '😟' },
+  { value: 'awful', label: 'Awful', emoji: '😢' },
+];
+
+const ENERGY_OPTIONS: Array<{ value: EnergyValue; label: string }> = [
+  { value: 'high', label: 'High' },
+  { value: 'med-high', label: 'Med-High' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'med-low', label: 'Med-Low' },
+  { value: 'low', label: 'Low' },
+];
 
 const JournalArchive = () => {
   const { user, loading } = useAuth();
@@ -42,8 +58,8 @@ const JournalArchive = () => {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [filteredEntries, setFilteredEntries] = useState<Entry[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedMood, setSelectedMood] = useState<string>("all");
-  const [selectedEnergy, setSelectedEnergy] = useState<string>("all");
+  const [selectedMood, setSelectedMood] = useState<MoodValue | "all">("all");
+  const [selectedEnergy, setSelectedEnergy] = useState<EnergyValue | "all">("all");
   const [dateRange, setDateRange] = useState<{ from?: Date; to?: Date }>({});
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedEntry, setSelectedEntry] = useState<{
@@ -105,12 +121,12 @@ const JournalArchive = () => {
 
     // Mood filter
     if (selectedMood !== "all") {
-      filtered = filtered.filter((entry) => entry.mood === selectedMood);
+      filtered = filtered.filter((entry) => entry.mood?.toLowerCase() === selectedMood);
     }
 
     // Energy filter
     if (selectedEnergy !== "all") {
-      filtered = filtered.filter((entry) => entry.energy === selectedEnergy);
+      filtered = filtered.filter((entry) => entry.energy?.toLowerCase() === selectedEnergy);
     }
 
     // Date range filter
@@ -148,26 +164,32 @@ const JournalArchive = () => {
     startIndex + ENTRIES_PER_PAGE
   );
 
-  const getMoodEmoji = (mood: string) => {
-    const emojiMap: { [key: string]: string } = {
-      Great: "😄",
-      Good: "🙂",
-      OK: "😐",
-      Bad: "😟",
-      Awful: "😢",
+  const getMoodDisplay = (mood: string) => {
+    const normalized = mood.toLowerCase() as MoodValue;
+    const found = MOOD_OPTIONS.find((m) => m.value === normalized);
+    return {
+      emoji: found?.emoji ?? "😐",
+      label: found?.label ?? mood,
     };
-    return emojiMap[mood] || "😐";
   };
 
-  const getEnergyColor = (energy: string) => {
-    const colorMap: { [key: string]: string } = {
-      High: "bg-green-500",
-      "Med-High": "bg-lime-500",
-      Medium: "bg-yellow-500",
-      "Med-Low": "bg-orange-500",
-      Low: "bg-red-500",
+  const getEnergyDisplay = (energy: string) => {
+    const normalized = energy.toLowerCase() as EnergyValue;
+    const found = ENERGY_OPTIONS.find((e) => e.value === normalized);
+    return found?.label ?? energy;
+  };
+
+  // Small dot indicator (utility classes only)
+  const getEnergyDotClass = (energy: string) => {
+    const normalized = energy.toLowerCase();
+    const colorMap: Record<string, string> = {
+      high: "bg-green-500",
+      "med-high": "bg-lime-500",
+      medium: "bg-yellow-500",
+      "med-low": "bg-orange-500",
+      low: "bg-red-500",
     };
-    return colorMap[energy] || "bg-gray-500";
+    return colorMap[normalized] || "bg-gray-500";
   };
 
   const handleEntryClick = (entry: Entry) => {
@@ -222,30 +244,30 @@ const JournalArchive = () => {
             </div>
 
             {/* Mood Filter */}
-            <Select value={selectedMood} onValueChange={setSelectedMood}>
+            <Select value={selectedMood} onValueChange={(v) => setSelectedMood(v as MoodValue | "all")}>
               <SelectTrigger>
                 <SelectValue placeholder="All Moods" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Moods</SelectItem>
                 {MOOD_OPTIONS.map((mood) => (
-                  <SelectItem key={mood} value={mood}>
-                    {getMoodEmoji(mood)} {mood}
+                  <SelectItem key={mood.value} value={mood.value}>
+                    {mood.emoji} {mood.label}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
 
             {/* Energy Filter */}
-            <Select value={selectedEnergy} onValueChange={setSelectedEnergy}>
+            <Select value={selectedEnergy} onValueChange={(v) => setSelectedEnergy(v as EnergyValue | "all")}>
               <SelectTrigger>
                 <SelectValue placeholder="All Energy Levels" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Energy Levels</SelectItem>
                 {ENERGY_OPTIONS.map((energy) => (
-                  <SelectItem key={energy} value={energy}>
-                    {energy}
+                  <SelectItem key={energy.value} value={energy.value}>
+                    {energy.label}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -312,11 +334,11 @@ const JournalArchive = () => {
                 <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex flex-wrap items-center gap-3 mb-3">
-                      <span className="text-2xl">{getMoodEmoji(entry.mood)}</span>
-                      <Badge variant="outline">{entry.mood}</Badge>
+                      <span className="text-2xl">{getMoodDisplay(entry.mood).emoji}</span>
+                      <Badge variant="outline">{getMoodDisplay(entry.mood).label}</Badge>
                       <div className="flex items-center gap-2">
-                        <div className={`w-3 h-3 rounded-full ${getEnergyColor(entry.energy)}`} />
-                        <span className="text-sm text-muted-foreground">{entry.energy}</span>
+                        <div className={`w-3 h-3 rounded-full ${getEnergyDotClass(entry.energy)}`} />
+                        <span className="text-sm text-muted-foreground">{getEnergyDisplay(entry.energy)}</span>
                       </div>
                       <span className="text-sm text-muted-foreground">
                         {format(new Date(entry.entry_date), "MMMM dd, yyyy")}
