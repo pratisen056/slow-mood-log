@@ -48,14 +48,43 @@ const Index = () => {
 
     setLoading(true);
     try {
-      const { error } = await supabase.from("entries").upsert({
-        user_id: user?.id,
-        entry_date: format(new Date(), "yyyy-MM-dd"),
-        mood,
-        energy,
-        reasons,
-        journal_text: journal || null,
-      });
+      const entryDate = format(new Date(), "yyyy-MM-dd");
+      
+      // Check if entry exists for today
+      const { data: existingEntry } = await supabase
+        .from("entries")
+        .select("id")
+        .eq("user_id", user?.id)
+        .eq("entry_date", entryDate)
+        .maybeSingle();
+
+      let error;
+      if (existingEntry) {
+        // Update existing entry
+        const result = await supabase
+          .from("entries")
+          .update({
+            mood,
+            energy,
+            reasons,
+            journal_text: journal || null,
+          })
+          .eq("id", existingEntry.id);
+        error = result.error;
+      } else {
+        // Insert new entry
+        const result = await supabase
+          .from("entries")
+          .insert({
+            user_id: user?.id,
+            entry_date: entryDate,
+            mood,
+            energy,
+            reasons,
+            journal_text: journal || null,
+          });
+        error = result.error;
+      }
 
       if (error) throw error;
 
